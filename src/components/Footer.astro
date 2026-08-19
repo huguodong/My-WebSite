@@ -1,0 +1,15 @@
+---
+import { site } from '../config/site';
+import { withBase } from '../lib/path';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p>© {year} {site.name} · {site.footer.note}</p>
+    <p>
+      <a href={withBase('/rss.xml')}>{site.ui.rss}</a>
+    </p>
+  </div>
+</footer>

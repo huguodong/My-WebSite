@@ -1,0 +1,96 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import TerminalEgg from '../components/TerminalEgg.astro';
+import { site } from '../config/site';
+import { getPublishedPosts, formatDate } from '../lib/blog';
+import { withBase } from '../lib/path';
+
+const posts = (await getPublishedPosts()).slice(0, 4);
+const signLines = site.signature
+  .split('。')
+  .map((part) => part.trim())
+  .filter(Boolean)
+  .map((part) => `${part}。`);
+---
+
+<Base currentPath="/">
+  <Header currentPath="/" />
+  <main id="main" class="wrap">
+    <section class="hero" aria-label="签名">
+      <p class="hero-name">{site.name}</p>
+      <h1 class="signature" data-egg="sign">
+        {signLines.map((line) => <span>{line}</span>)}
+      </h1>
+      <p class="lede">{site.description}</p>
+      <p class="socials">
+        {site.socials.map((item) => <a href={item.href} rel="me">{item.label}</a>)}
+      </p>
+    </section>
+
+    <section class="section" id="now">
+      <p class="eyebrow">{site.now.eyebrow}</p>
+      <h2>{site.now.heading}</h2>
+      <p class="now-body">{site.now.body}</p>
+    </section>
+
+    <section class="section" id="works">
+      <p class="eyebrow">{site.works.eyebrow}</p>
+      <h2>{site.works.heading}</h2>
+      <p class="section-intro">{site.works.intro}</p>
+      <ul class="works">
+        {
+          site.works.items.map((work) => (
+            <li class:list={['work', { 'is-featured': work.featured }]}>
+              {work.featured ? <p class="work-kicker">{site.ui.featured}</p> : null}
+              <h3>{work.title}</h3>
+              <p>{work.summary}</p>
+              <p class="work-links">
+                <a href={work.github} rel="noopener noreferrer">{site.ui.github}</a>
+                {'demo' in work && work.demo ? (
+                  <a href={work.demo} rel="noopener noreferrer">{work.demoLabel || site.ui.demo}</a>
+                ) : null}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="section" id="writing">
+      <p class="eyebrow">{site.writing.eyebrow}</p>
+      <h2>{site.writing.heading}</h2>
+      <p class="section-intro">{site.writing.intro}</p>
+      {
+        posts.length === 0 ? (
+          <p class="empty">{site.writing.empty}</p>
+        ) : (
+          <ul class="post-list">
+            {posts.map((post) => (
+              <li>
+                <a href={withBase(`/writing/${post.id}`)}>
+                  <p class="meta">
+                    <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                  </p>
+                  <h3>{post.data.title}</h3>
+                  <p>{post.data.summary}</p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      <a class="more" href={withBase('/writing')}>{site.ui.writingAll}</a>
+    </section>
+
+    <section class="section" id="about">
+      <p class="eyebrow">{site.about.eyebrow}</p>
+      <h2>{site.about.heading}</h2>
+      <p class="about-body">{site.about.body}</p>
+      <a class="mail" href={`mailto:${site.email}`}>{site.ui.email} · {site.email}</a>
+    </section>
+  </main>
+  <Footer />
+  <TerminalEgg />
+</Base>

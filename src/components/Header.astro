@@ -1,0 +1,84 @@
+---
+import { site } from '../config/site';
+import { withBase, withoutBase } from '../lib/path';
+
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = Astro.url.pathname } = Astro.props;
+const path = withoutBase(currentPath);
+---
+
+<header class="site-header wrap">
+  <button type="button" class="brand" data-egg="name">{site.name}</button>
+  <div class="header-tools">
+    <nav class="nav" aria-label="主导航">
+      {
+        site.nav.map((item) => {
+          const hrefPath = item.href.split('#')[0] || '/';
+          const current =
+            hrefPath !== '/' && (path === hrefPath || path.startsWith(`${hrefPath}/`));
+          return (
+            <a href={withBase(item.href)} aria-current={current ? 'page' : undefined}>
+              {item.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+    <button
+      type="button"
+      class="lamp"
+      id="theme-lamp"
+      aria-label={site.ui.lampToDark}
+      data-label-dark={site.ui.lampToDark}
+      data-label-light={site.ui.lampToLight}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M8 21h8" stroke-linecap="round"></path>
+        <path d="M12 21v-5" stroke-linecap="round"></path>
+        <path d="M6.8 11.2 12 5l5.2 6.2c.6.7.2 1.8-.7 1.8H7.5c-.9 0-1.3-1.1-.7-1.8Z"></path>
+        <circle class="filament" cx="12" cy="10.2" r="1.35" stroke-width="1.2"></circle>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<script>
+  const key = 'theme';
+  const lamp = document.getElementById('theme-lamp');
+  const root = document.documentElement;
+
+  function apply(theme: string) {
+    root.dataset.theme = theme;
+    try {
+      localStorage.setItem(key, theme);
+    } catch {
+      /* ignore quota / private mode */
+    }
+    if (lamp) {
+      const next = theme === 'dark' ? lamp.dataset.labelLight : lamp.dataset.labelDark;
+      if (next) lamp.setAttribute('aria-label', next);
+    }
+  }
+
+  apply(root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+  lamp?.addEventListener('click', () => {
+    lamp.classList.add('is-click');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce) root.classList.add('theme-switching');
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    apply(next);
+    window.setTimeout(() => {
+      lamp.classList.remove('is-click');
+      root.classList.remove('theme-switching');
+    }, reduce ? 0 : 480);
+  });
+
+  const header = document.querySelector('.site-header');
+  const onScroll = () => header?.classList.toggle('is-stuck', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+</script>

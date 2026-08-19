@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import TerminalEgg from '../../components/TerminalEgg.astro';
+import { site } from '../../config/site';
+import { getPublishedPosts, formatDate } from '../../lib/blog';
+import { withBase } from '../../lib/path';
+
+const posts = await getPublishedPosts();
+---
+
+<Base title={site.writing.heading} description={site.writing.intro} currentPath="/writing">
+  <Header currentPath="/writing" />
+  <main id="main" class="wrap wrap-narrow">
+    <section class="article-header">
+      <p class="eyebrow">{site.writing.eyebrow}</p>
+      <h1>{site.writing.heading}</h1>
+      <p class="lede">{site.writing.intro}</p>
+    </section>
+    {
+      posts.length === 0 ? (
+        <p class="empty">{site.writing.empty}</p>
+      ) : (
+        <ul class="post-list">
+          {posts.map((post) => (
+            <li>
+              <a href={withBase(`/writing/${post.id}`)}>
+                <p class="meta">
+                  <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                </p>
+                <h2>{post.data.title}</h2>
+                <p>{post.data.summary}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </main>
+  <Footer />
+  <TerminalEgg />
+</Base>

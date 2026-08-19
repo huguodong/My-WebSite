@@ -1,0 +1,98 @@
+---
+import { site } from '../config/site';
+
+const egg = site.eggs.terminal;
+const eggJson = JSON.stringify(egg);
+---
+
+<div class="egg" id="terminal-egg" hidden role="dialog" aria-modal="true" aria-labelledby="egg-title">
+  <div class="egg-panel">
+    <div class="egg-bar">
+      <span id="egg-title">{egg.title}</span>
+      <button type="button" data-egg-close>esc</button>
+    </div>
+    <pre class="egg-body"></pre>
+    <p class="egg-hint">{egg.hint}</p>
+  </div>
+</div>
+<script type="application/json" id="egg-data" set:html={eggJson} />
+
+<script>
+  type EggLine = { cmd: string; out: string };
+  type Egg = { title: string; hint: string; prompt: string; lines: EggLine[] };
+
+  const overlay = document.getElementById('terminal-egg');
+  const body = overlay?.querySelector('.egg-body');
+  const closeBtn = overlay?.querySelector('[data-egg-close]');
+  const raw = document.getElementById('egg-data')?.textContent ?? '{}';
+  const egg = JSON.parse(raw) as Egg;
+  const konami = [
+    'ArrowUp',
+    'ArrowUp',
+    'ArrowDown',
+    'ArrowDown',
+    'ArrowLeft',
+    'ArrowRight',
+    'ArrowLeft',
+    'ArrowRight',
+    'b',
+    'a',
+  ];
+  let buffer: string[] = [];
+  const clicks: Record<'name' | 'sign', number[]> = { name: [], sign: [] };
+
+  function render() {
+    if (!body) return;
+    body.textContent = '';
+    for (const line of egg.lines) {
+      const cmd = document.createElement('span');
+      cmd.className = 'cmd';
+      cmd.textContent = `${egg.prompt} ${line.cmd}\n`;
+      body.appendChild(cmd);
+      body.appendChild(document.createTextNode(`${line.out}\n`));
+    }
+  }
+
+  function openEgg() {
+    if (!overlay) return;
+    render();
+    overlay.hidden = false;
+    (closeBtn as HTMLButtonElement | null)?.focus();
+  }
+
+  function closeEgg() {
+    if (!overlay) return;
+    overlay.hidden = true;
+  }
+
+  function bump(kind: 'name' | 'sign') {
+    const now = Date.now();
+    clicks[kind] = clicks[kind].filter((t) => now - t < 1400);
+    clicks[kind].push(now);
+    const need = kind === 'name' ? 5 : 3;
+    if (clicks[kind].length >= need) {
+      clicks[kind] = [];
+      openEgg();
+    }
+  }
+
+  document.querySelector('[data-egg="name"]')?.addEventListener('click', () => bump('name'));
+  document.querySelector('[data-egg="sign"]')?.addEventListener('click', () => bump('sign'));
+  closeBtn?.addEventListener('click', closeEgg);
+  overlay?.addEventListener('click', (event) => {
+    if (event.target === overlay) closeEgg();
+  });
+
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && overlay && !overlay.hidden) {
+      closeEgg();
+      return;
+    }
+    buffer.push(event.key.length === 1 ? event.key.toLowerCase() : event.key);
+    buffer = buffer.slice(-konami.length);
+    if (buffer.join() === konami.join()) {
+      buffer = [];
+      openEgg();
+    }
+  });
+</script>

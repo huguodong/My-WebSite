@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../config/site';
+import { withBase } from '../lib/path';
+---
+
+<Base title="没有这一页" description="地址不对，或文章还没发布。" currentPath="/404">
+  <Header />
+  <main id="main" class="wrap wrap-narrow">
+    <section class="article-header">
+      <h1>没有这一页</h1>
+      <p class="lede">地址可能写错了，或者还是草稿。</p>
+      <a class="more" href={withBase('/')}>{site.ui.home}</a>
+    </section>
+  </main>
+  <Footer />
+</Base>
